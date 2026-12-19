@@ -90,7 +90,10 @@ def create_app(db=None, factory=None, clock=now):
     @asynccontextmanager
     async def lifespan(_app):
         db.initialize()
-        yield
+        try:
+            yield
+        finally:
+            factory.close()
     app = FastAPI(title="PayLink API", version="2.0.0", description="Educational wallet and bill payment simulator. Amount inputs in EGP.", lifespan=lifespan)
     app.state.db = db
     app.state.payments = pay

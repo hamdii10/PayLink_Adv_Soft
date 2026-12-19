@@ -1,0 +1,13 @@
+# Actual verification evidence (19 December 2026)
+- Phase 1 health test: 1 passed (phase-1 tag 8fdfe8f).
+- Final automated pytest: 21 passed, 1 skipped. PostgreSQL test skipped unless TEST_POSTGRES_URL provided.
+- Eight required hard cases passed. Tests: tests/test_system.py; state, fees, fraud, health, signature and PostgreSQL tests.
+- Domain local trace estimate: accounts 41/45, fees 46/52, fraud 33/33, payment_state 36/36, payments 151/163; total 307/329 = 93.3%. Official coverage.py unavailable locally; CI uses pytest-cov --cov-fail-under=70.
+- OpenAPI: 31 REST methods, exported from the actual application.
+- Real HTTP live smoke: all four independent service health endpoints up; ElectroCo 352.50 Completed, AquaCo 227.50 Refunded, TopUpNet 101.50 Unknown then Completed by actual async mock callback, final available 546.00 and held 0.00 from 1000.00 top-up.
+- Initial live 60-second benchmark: 1007 Completed / 60.66 sec = 16.60 payments/s.
+- Optimization: shared pooled HTTP clients by adapter/timeout, SQLite WAL without relaxing durable sync. Re-run: 5021 Completed / 60.57 sec = 82.89 payments/s. 100/s target not achieved on SQLite fallback. PostgreSQL benchmarking is pending.
+- Live preview screenshots captured from actual FastAPI application, database and biller transports (in-process via Playwright).
+- GitHub origin configured; executor DNS does not resolve GitHub, so remote push/CI unverified.
+- Docker CLI not accessible to executor even after student reported installing Docker; real Docker/Postgres deployment unverified.
+- Demo video is a narrated walkthrough of real captured application and measured evidence, not an observed remote CI deployment.

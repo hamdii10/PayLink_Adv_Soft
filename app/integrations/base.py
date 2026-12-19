@@ -17,8 +17,10 @@ class HttpAdapter:
     def __init__(self, timeout=10, transport=None):
         self.timeout = timeout
         self.transport = transport
+        self.client = httpx.Client(timeout=timeout, transport=transport)
+    def close(self):
+        self.client.close()
     def request(self, method, url, **kwargs):
-        with httpx.Client(timeout=self.timeout, transport=self.transport) as client:
-            response = client.request(method, url, **kwargs)
-            response.raise_for_status()
-            return response
+        response = self.client.request(method, url, **kwargs)
+        response.raise_for_status()
+        return response

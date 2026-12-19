@@ -19,7 +19,7 @@ def tracer(frame, event, arg):
         hits[filename].add(frame.f_lineno)
     return tracer
 def lines(code):
-    result = {lineno for _, lineno in dis.findlinestarts(code) if lineno > 0}
+    result = {lineno for _, lineno in dis.findlinestarts(code) if lineno is not None and lineno > 0}
     for child in code.co_consts:
         if isinstance(child, types.CodeType):
             result.update(lines(child))
@@ -42,3 +42,4 @@ for name in sorted(paths):
 print(f"LOCAL TRACE ESTIMATE: {covered}/{total} = {covered/total:.1%}")
 print("Official CI coverage uses pytest-cov; trace estimate is not a coverage.py measurement.")
 sys.exit(status)
+

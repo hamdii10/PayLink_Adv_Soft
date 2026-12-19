@@ -59,6 +59,12 @@ class Database:
         finally:
             raw.close()
     def initialize(self):
+        if not self.postgres:
+            raw = self.connect()
+            try:
+                raw.execute("PRAGMA journal_mode=WAL")
+            finally:
+                raw.close()
         with self.transaction() as c:
             c.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at BIGINT NOT NULL)")
             for path in sorted((ROOT / "migrations").glob("*.sql")):
