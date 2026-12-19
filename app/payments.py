@@ -1,5 +1,4 @@
 """Payment orchestration: database locks, idempotency, state and ledger."""
-import json
 from decimal import Decimal, ROUND_HALF_UP
 import httpx
 from app import accounts, catalog
@@ -166,7 +165,7 @@ class Payments:
 
 def history(c, reference):
     get_payment(c, reference)
-    return c.all("SELECT state,reason,created_at FROM payment_history WHERE payment_ref=? ORDER BY created_at", (reference,))
+    return c.all("SELECT state,reason,created_at FROM payment_history WHERE payment_ref=? ORDER BY created_at, CASE state WHEN 'Initiated' THEN 0 WHEN 'FundsHeld' THEN 1 WHEN 'SentToBiller' THEN 2 WHEN 'Unknown' THEN 3 WHEN 'Failed' THEN 4 WHEN 'Completed' THEN 5 WHEN 'Rejected' THEN 5 WHEN 'Refunded' THEN 6 END", (reference,))
 
 def public(p):
     return {**p, "total": total(p)}

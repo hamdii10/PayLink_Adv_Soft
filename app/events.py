@@ -26,7 +26,8 @@ def process_events(db, payments, clock=now, sender=mock_sender):
                 notifications.enqueue(c, payload, event["event_type"], at)
             elif event["event_type"] == "SettlementImported":
                 outcomes = reconciliation.compare(c, payload, at)
-            c.execute("UPDATE events SET processed_at=? WHERE id=?", (at, ident))
         for ref, outcome, reason in outcomes:
             payments.resolve(ref, outcome, reason)
+        with db.transaction() as c:
+            c.execute("UPDATE events SET processed_at=? WHERE id=? AND processed_at IS NULL", (at, ident))
     notifications.deliver_due(db, at, sender)

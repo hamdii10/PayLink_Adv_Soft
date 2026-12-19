@@ -60,7 +60,10 @@ class Database:
             raw.close()
     def initialize(self):
         with self.transaction() as c:
+            c.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at BIGINT NOT NULL)")
             for path in sorted((ROOT / "migrations").glob("*.sql")):
+                if c.one("SELECT version FROM schema_migrations WHERE version=?", (path.name,)):
+                    continue
                 for stmt in path.read_text(encoding="utf-8").split(";"):
                     if stmt.strip():
                         c.execute(stmt)

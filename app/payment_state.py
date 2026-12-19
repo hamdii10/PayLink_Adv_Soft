@@ -1,4 +1,4 @@
-"""State machine: only the brief's transitions are legal."""
+"""State pattern: each state's object defines and validates possible next states."""
 from enum import StrEnum
 
 class State(StrEnum):
@@ -11,17 +11,36 @@ class State(StrEnum):
     REFUNDED = "Refunded"
     REJECTED = "Rejected"
 
-EDGES = {
-    State.INITIATED: {State.FUNDS_HELD, State.REJECTED},
-    State.FUNDS_HELD: {State.SENT},
-    State.SENT: {State.COMPLETED, State.FAILED, State.UNKNOWN},
-    State.UNKNOWN: {State.COMPLETED, State.FAILED},
-    State.FAILED: {State.REFUNDED},
+class PaymentState:
+    allowed = frozenset()
+    def __init__(self, current):
+        self.current = current
+    def move(self, target):
+        if target not in self.allowed:
+            raise ValueError(f"Illegal transition: {self.current} -> {target}")
+        return target
+
+class InitiatedState(PaymentState):
+    allowed = frozenset({State.FUNDS_HELD, State.REJECTED})
+
+class HeldState(PaymentState):
+    allowed = frozenset({State.SENT})
+
+class SentState(PaymentState):
+    allowed = frozenset({State.COMPLETED, State.FAILED, State.UNKNOWN})
+
+class UnknownState(PaymentState):
+    allowed = frozenset({State.COMPLETED, State.FAILED})
+
+class FailedState(PaymentState):
+    allowed = frozenset({State.REFUNDED})
+
+STATES = {
+    State.INITIATED: InitiatedState, State.FUNDS_HELD: HeldState, State.SENT: SentState,
+    State.UNKNOWN: UnknownState, State.FAILED: FailedState,
 }
-TERMINAL = {State.COMPLETED, State.REJECTED, State.REFUNDED}
+TERMINAL = frozenset({State.COMPLETED, State.REJECTED, State.REFUNDED})
 
 def transition(current, target):
     current, target = State(current), State(target)
-    if target not in EDGES.get(current, set()):
-        raise ValueError(f"Illegal transition: {current} -> {target}")
-    return target
+    return STATES.get(current, PaymentState)(current).move(target)

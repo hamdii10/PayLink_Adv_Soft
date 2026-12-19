@@ -1,5 +1,6 @@
 """Reconciliation subscriber compares local records with a settlement-file batch."""
 from app.db import uid, audit
+from hashlib import sha256
 from app.payments import get_payment
 
 def ingest(c, biller_id, rows, at, complete=False):
@@ -34,8 +35,8 @@ def compare(c, payload, at):
         elif (local == "Completed" and remote_state != "success") or (local in {"Failed", "Refunded", "Rejected"} and remote_state == "success"):
             difference = "State mismatch"
         if difference:
-            c.execute("INSERT INTO reconciliation_reports VALUES (?,?,?,?,?,?,?)",
-                      (uid(), biller_id, reference, local, remote_state, difference, at))
+            c.execute("INSERT INTO reconciliation_reports VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                      (sha256((ident+":"+difference).encode()).hexdigest(), biller_id, reference, local, remote_state, difference, at))
     if payload.get("complete"):
         day_start = at - at % 86400
         for p in c.all("SELECT * FROM payments WHERE biller_id=? AND created_at>=? AND state IN ('Completed','Unknown')", (biller_id, day_start)):
@@ -43,8 +44,8 @@ def compare(c, payload, at):
                 if p["state"] == "Unknown":
                     outcomes.append((p["reference"], "failed", "Absent from authoritative full-day settlement"))
                 else:
-                    c.execute("INSERT INTO reconciliation_reports VALUES (?,?,?,?,?,?,?)",
-                              (uid(), biller_id, p["reference"], p["state"], "Missing", "Missing from complete settlement", at))
+                    c.execute("INSERT INTO reconciliation_reports VALUES (?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
+                              (sha256((biller_id+p["reference"]+str(day_start)).encode()).hexdigest(), biller_id, p["reference"], p["state"], "Missing", "Missing from complete settlement", at))
     return outcomes
 
 def search(c, reference):

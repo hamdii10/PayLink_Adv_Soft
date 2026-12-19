@@ -1,14 +1,48 @@
-name: PayLink CI
-on: [push, pull_request]
+name: PayLink CI/CD
+on:
+  push:
+  pull_request:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: paylink
+          POSTGRES_PASSWORD: paylink_dev
+          POSTGRES_DB: paylink
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U paylink"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      TEST_POSTGRES_URL: postgresql://paylink:paylink_dev@localhost:5432/paylink
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: ruff check .
-      - run: python -m pytest -q
+      - run: ruff check app mock_billers tests
+      - run: python -m pytest -q --cov=app.fees --cov=app.fraud --cov=app.payment_state --cov=app.accounts --cov=app.payments --cov-report=term-missing --cov-report=xml --cov-fail-under=70
+      - uses: actions/upload-artifact@v4
+        with:
+          name: domain-coverage
+          path: coverage.xml
       - run: docker compose build
+      - run: docker compose up -d --wait
+      - run: curl --fail --retry 10 http://localhost:8000/health
+      - if: always()
+        run: docker compose down -v
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.LOCAL_RUNNER_ENABLED == 'true'
+    needs: check
+    runs-on: [self-hosted, paylink]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - run: curl --fail --retry 10 http://localhost:8000/health
