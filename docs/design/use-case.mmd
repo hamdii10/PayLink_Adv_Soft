@@ -1,0 +1,12 @@
+flowchart LR
+  Customer([Customer]) --> Register[Register / wallet top-up]
+  Customer --> Catalog[Browse and inquire]
+  Customer --> Pay[Pay bill]
+  Customer --> History[View wallet and payments]
+  Agent([Agent]) --> Pay
+  Admin([Admin]) --> Manage[Manage billers and rules]
+  Support([Support]) --> Search[Search history / block account]
+  Support --> Reconcile[Review reconciliation]
+  Pay --> Fraud[Validate / hold funds]
+  Pay --> Biller([Mock biller])
+  Pay --> Notify[Send outcome]

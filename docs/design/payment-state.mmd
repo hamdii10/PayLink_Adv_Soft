@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> Initiated
+  Initiated --> FundsHeld: Fraud and funds pass
+  Initiated --> Rejected: Check fails
+  FundsHeld --> SentToBiller
+  SentToBiller --> Completed: Confirmation
+  SentToBiller --> Failed: Refusal
+  SentToBiller --> Unknown: Timeout / pending
+  Unknown --> Completed: Later success
+  Unknown --> Failed: Later refusal
+  Failed --> Refunded: Release hold
+  Completed --> [*]
+  Rejected --> [*]
+  Refunded --> [*]

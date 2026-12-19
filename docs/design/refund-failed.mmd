@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant Biller
+  participant Payment as Payment Service
+  participant Ledger
+  participant Bus
+  Biller->>Payment: Definitive refusal
+  Payment->>Payment: Transition Failed
+  Payment->>Ledger: Release held funds once
+  Ledger-->>Payment: Audit and release
+  Payment->>Payment: Transition Refunded
+  Payment->>Bus: PaymentRefunded

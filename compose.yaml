@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: paylink
+      POSTGRES_PASSWORD: paylink_dev
+      POSTGRES_DB: paylink
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paylink"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - paylink-db:/var/lib/postgresql/data
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://paylink:paylink_dev@db:5432/paylink
+    ports: ["8000:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  paylink-db:

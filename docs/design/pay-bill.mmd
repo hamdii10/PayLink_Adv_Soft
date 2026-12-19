@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor Customer
+  participant API
+  participant Payment as Payment Service
+  participant DB as Wallet / Ledger
+  participant Biller as Biller Adapter
+  participant Bus as Event Bus
+  Customer->>API: Pay with idempotency key
+  API->>Payment: Validate / calculate fee
+  Payment->>DB: Lock wallet; reserve amount + fee
+  DB-->>Payment: FundsHeld
+  Payment->>Biller: Send unique reference
+  alt Confirmed
+    Biller-->>Payment: Success
+    Payment->>DB: Capture hold, audit
+    Payment->>Bus: PaymentCompleted
+  else Refused
+    Biller-->>Payment: Failed
+    Payment->>DB: Release hold
+    Payment->>Bus: PaymentRefunded
+  else Timeout or accepted
+    Payment->>DB: Unknown (keep hold)
+  end
+  Payment-->>API: Current payment
+  API-->>Customer: Result

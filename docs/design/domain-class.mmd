@@ -1,0 +1,33 @@
+classDiagram
+  Customer "1" --> "1" Wallet
+  Wallet "1" --> "*" LedgerEntry
+  Customer "1" --> "*" Payment
+  Payment "1" --> "*" PaymentHistory
+  Payment "*" --> "1" Biller
+  Biller "1" --> "*" Service
+  Payment --> FeeStrategy
+  Payment --> PaymentState
+  Biller --> BillerAdapter
+  Payment --> Notification
+  Payment --> Commission
+  class Wallet {
+    +available()
+    +held()
+  }
+  class LedgerEntry {
+    +deltaAvailable
+    +deltaHeld
+    +reason
+  }
+  class Payment {
+    +reference
+    +idempotencyKey
+    +amount
+    +status
+  }
+  class BillerAdapter {
+    <<interface>>
+    +inquire()
+    +pay()
+    +status()
+  }

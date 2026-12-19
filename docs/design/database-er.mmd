@@ -1,0 +1,15 @@
+erDiagram
+  USERS ||--|| WALLETS : owns
+  USERS ||--o{ PAYMENTS : starts
+  WALLETS ||--o{ LEDGER_ENTRIES : contains
+  BILLERS ||--o{ SERVICES : offers
+  BILLERS ||--o{ PAYMENTS : processes
+  PAYMENTS ||--o{ PAYMENT_HISTORY : transitions
+  PAYMENTS ||--o{ NOTIFICATIONS : triggers
+  PAYMENTS ||--o| COMMISSIONS : earns
+  PAYMENTS ||--o{ EVENTS : publishes
+  BILLERS ||--o{ SETTLEMENT_RECORDS : provides
+  PAYMENTS ||--o{ RECONCILIATION_REPORTS : compared
+  LEDGER_ENTRIES ||--|| AUDIT_LOGS : audited
+  BILLERS ||--o| FEE_RULES : configures
+  USERS ||--o{ AUDIT_LOGS : acts
