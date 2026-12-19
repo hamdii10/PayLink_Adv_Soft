@@ -1,0 +1,63 @@
+{
+  "basic_limit": 500000,
+  "verified_limit": 3000000,
+  "min_amount": 500,
+  "max_amount": 1000000,
+  "velocity_limit": 5,
+  "velocity_period": 60,
+  "block_seconds": 600,
+  "biller_timeout": 10,
+  "retry_delays": [
+    60,
+    300,
+    900
+  ],
+  "notification_retries": 3,
+  "notification_retry_delay": 5,
+  "agent_commission_rate": "40",
+  "billers": [
+    {
+      "id": "electroco",
+      "name": "ElectroCo",
+      "service": "Electricity",
+      "input_field": "meter_number",
+      "adapter": "electroco",
+      "active": 1,
+      "fee": {
+        "kind": "fixed",
+        "fixed": 250
+      }
+    },
+    {
+      "id": "aquaco",
+      "name": "AquaCo",
+      "service": "Water",
+      "input_field": "account_number",
+      "adapter": "aquaco",
+      "active": 1,
+      "fee": {
+        "kind": "fixed",
+        "fixed": 250
+      }
+    },
+    {
+      "id": "topupnet",
+      "name": "TopUpNet",
+      "service": "Mobile top-up",
+      "input_field": "phone_number",
+      "adapter": "topupnet",
+      "active": 1,
+      "fee": {
+        "kind": "percentage",
+        "rate": "1.5",
+        "minimum": 100
+      }
+    }
+  ],
+  "internet_fee": {
+    "kind": "tiered",
+    "threshold": 20000,
+    "low": 200,
+    "high": 400
+  }
+}
