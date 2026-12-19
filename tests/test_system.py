@@ -10,7 +10,7 @@ from app.events import process_events
 from app.integrations import Factory
 from app.integrations.base import Result
 from app.main import create_app
-from app.payments import Payments, get_payment
+from app.payments import get_payment
 from mock_billers.server import app as mock_app
 
 class Clock:

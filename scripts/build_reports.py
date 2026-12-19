@@ -86,7 +86,7 @@ def seq(p,participants,messages,y):
     p.set_y(y+18+len(messages)*11+5)
 
 phase=Report("PHASE ONE RECORD")
-phase.cover("Phase One\nRecord Document","Requirements, design and DevOps foundation","Phase 1: 30 points. Local tag: phase-1 (8fdfe8f); reconstructed foundation test passed.")
+phase.cover("Phase One\nRecord Document","Requirements, design and DevOps foundation","Phase 1: 30 points. Local tag: phase-1 (9a017fb); reconstructed foundation test passed.")
 phase.section_page("1. Problem and scope","PayLink simulates a bill-payment and digital wallet backend for the Egyptian market.")
 phase.section("Stakeholders");phase.table(["Stakeholder","Goal"],[
 ("Customer","Register, fund wallet, inquire and pay bills safely; receive status and receipts."),
@@ -147,7 +147,7 @@ phase.table(["Ownership","Relational tables"],[
 phase.p("Primary/foreign keys and UNIQUE(user_id, idem_key) preserve integrity. Full ER source is supplied in docs/design/database-er.mmd; migration in final source.")
 phase.section_page("7. DevOps foundation and AI record")
 phase.section("Foundation verification");phase.table(["Item","Evidence / status"],[
-("Local Git tag","phase-1 at 8fdfe8f; initial health endpoint, requirements, diagrams and CI skeleton."),
+("Local Git tag","phase-1 at 9a017fb; initial health endpoint, requirements, diagrams and CI skeleton."),
 ("Test","pytest: 1 passed against FastAPI health endpoint."),
 ("Docker","Dockerfile and compose.yaml with API + PostgreSQL; Docker execution not verified during Phase 1 snapshot."),
 ("CI","GitHub Actions checks lint, unit test and image build. Remote run awaiting push and network."),
@@ -247,7 +247,7 @@ final.table(["#","Tested case","Observed result"],[
 ("8","Add new provider adapter","PASS - registration/catalog only; payment module untouched.")],[12,85,83],10)
 final.section("Other integration checks")
 final.p("Fee inquiry, commission, promotion, audit consistency, verification, velocity block, three status retries, settlement confirmation, independent biller resilience, admin catalog, idempotency conflicts, limits, health, and v2 signature rejection.")
-final.section("TDD history");final.p("RED dc6deb6: fee, state and fraud tests written and failed on missing imports. GREEN 12c3d02: implementation; 7 tests passed. REFACTOR aa342d8: state object refinement and replay-safe event processing; 21 passed, one PostgreSQL test skipped locally.")
+final.section("TDD history");final.p("RED f53bfab: fee, state and fraud tests written and failed on missing imports. GREEN 284aff9: implementation; 7 tests passed. REFACTOR 44250cc: state object refinement and replay-safe event processing; 21 passed, one PostgreSQL test skipped locally.")
 final.section_page("8. Test, coverage and live measurements")
 final.table(["Measurement","Actual result"],[
 ("Automated pytest","21 passed; 1 skipped (real PostgreSQL test needs TEST_POSTGRES_URL)."),
@@ -267,8 +267,8 @@ final.table(["Contract","v1","v2"],[
 ("Response","status, reason","payment_state, detail"),
 ("Authentication","none (mock v1)","X-Signature HMAC-SHA256 over exact JSON body")],[45,65,70],10)
 final.section("Change containment")
-final.p("Git commit 066ed253134d8c780a28bdaee99aae1229fe281c changed only app/integrations/electroco.py. Other modules remained unchanged in the change-request diff. Both contracts were already supported by the mock server. 20 tests passed before and after the change; explicit unsigned request rejection increased the final suite to 21.")
-final.section("Verification command");final.p("git show --name-only --format=oneline 066ed25")
+final.p("Git commit 242b0e13cf595655931e835e2fd6df5238be2f1a changed only app/integrations/electroco.py. Other modules remained unchanged in the change-request diff. Both contracts were already supported by the mock server. 20 tests passed before and after the change; explicit unsigned request rejection increased the final suite to 21.")
+final.section("Verification command");final.p("git show --name-only --format=oneline 242b0e1")
 final.p("The adapter translates all provider-specific names and encodes a deterministic compact JSON request. Signature is calculated using a local demo secret (environment override supported) and the exact transmitted bytes. Wallet and Payment continue to receive the common Result contract.")
 final.section_page("10. Pipeline and deployment comparison")
 final.section("CI/CD workflow")
